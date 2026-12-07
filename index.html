@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ruang Tumbuh — Student Living in Depok</title>
+  <meta name="description" content="Furnished studios and co-living suites a six-minute walk from Universitas Indonesia. One all-in monthly price: rent, bills, fibre Wi-Fi and cleaning." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#F9F8F6',
+            sand: '#EFECE6',
+            stone: '#E4DFD6',
+            ink: '#18181B',
+            slate: '#52525B',
+            terra: { DEFAULT: '#E85D3F', deep: '#C9472B', soft: '#FBE3DC' },
+          },
+          fontFamily: {
+            display: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          transitionTimingFunction: {
+            spring: 'cubic-bezier(.34,1.56,.64,1)',
+            calm: 'cubic-bezier(.22,1,.36,1)',
+          },
+          maxWidth: { page: '1240px' },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /*
+      VOICE   warm, plain-spoken, a little cheeky — an older sibling, not a leasing office
+      IDEA    an editorial city magazine spread about a building: big serif heads, captions, ruled spec tables
+      PICTURE sunlit interiors in deep-rounded frames, captioned like print, with a floating stat ticket
+      COLOUR  alabaster ground, sand cards, charcoal ink; terracotta only where you can act
+      TYPE    Instrument Serif for headlines, Plus Jakarta Sans for UI, prices and specs
+      LAYOUT  asymmetric hero, then calm bands up to 1240px that stack cleanly below 640px
+    */
+    :root { color-scheme: light; }
+    *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+    body { overflow-x: clip; background: #F9F8F6; color: #18181B; }
+
+    /* Paper grain over everything, never in the way */
+    body::after {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100;
+      opacity: .13; mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .display { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -0.02em; line-height: 1; text-wrap: balance; }
+    .body-copy { line-height: 1.7; }
+
+    /* Photo frames: warm gradient underneath so a missing photo still looks intentional */
+    .ph { position: relative; overflow: hidden; background:
+      radial-gradient(120% 80% at 85% 10%, #FFE9C7 0%, transparent 55%),
+      radial-gradient(90% 70% at 10% 100%, #E9C9B4 0%, transparent 60%),
+      linear-gradient(160deg, #F3E6D6, #DCCFBF); }
+    .ph img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .9s cubic-bezier(.22,1,.36,1); }
+    .lift:hover .ph img { transform: scale(1.04); }
+
+    /* Spring micro-interactions */
+    .lift { transition: transform .5s cubic-bezier(.34,1.56,.64,1), box-shadow .35s ease, border-color .25s ease; }
+    .lift:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -24px rgba(24,24,27,.35); }
+    .btn { transition: transform .35s cubic-bezier(.34,1.56,.64,1), background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .25s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0) scale(.97); }
+    .btn-primary:hover { box-shadow: 0 10px 24px -12px rgba(232,93,63,.75); }
+
+    :focus-visible { outline: 2px solid #E85D3F; outline-offset: 3px; border-radius: 10px; }
+
+    /* Reveal on scroll */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1); }
+    .reveal.in { opacity: 1; transform: none; }
+
+    .pulse-dot { position: relative; }
+    .pulse-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 999px; border: 2px solid #E85D3F; opacity: 0; animation: ping 2.4s cubic-bezier(.22,1,.36,1) infinite; }
+    @keyframes ping { 0% { transform: scale(.6); opacity: .7; } 100% { transform: scale(1.6); opacity: 0; } }
+
+    .room-card { transition: opacity .35s ease, transform .5s cubic-bezier(.34,1.56,.64,1); }
+    .room-card.is-hidden { display: none; }
+    .room-card.pop { animation: pop .55s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+
+    .bar-fill { transform-origin: left; transition: transform .8s cubic-bezier(.22,1,.36,1); }
+
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .faq-icon { transform: rotate(45deg); }
+    .faq-icon { transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
+
+    .price { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    input, select { font-size: 16px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+
+<body class="font-sans antialiased">
+
+  <!-- ============ NAV ============ -->
+  <header class="sticky top-0 z-50 border-b border-black/10 bg-[#F9F8F6]/80 backdrop-blur-md">
+    <nav class="mx-auto flex h-[68px] max-w-page items-center justify-between gap-4 px-5 sm:px-8" aria-label="Main">
+      <a href="#top" class="flex items-center gap-2 text-ink" aria-label="Ruang Tumbuh home">
+        <span class="display text-[28px] leading-none">Ruang Tumbuh</span>
+        <span class="mt-2 h-2 w-2 rounded-full bg-terra"></span>
+      </a>
+
+      <ul class="hidden items-center gap-1 md:flex">
+        <li><a href="#spaces" class="rounded-full px-4 py-2 text-[15px] font-medium text-slate transition-colors hover:bg-sand hover:text-ink">Spaces</a></li>
+        <li><a href="#perks" class="rounded-full px-4 py-2 text-[15px] font-medium text-slate transition-colors hover:bg-sand hover:text-ink">Perks</a></li>
+        <li><a href="#community" class="rounded-full px-4 py-2 text-[15px] font-medium text-slate transition-colors hover:bg-sand hover:text-ink">Community</a></li>
+        <li><a href="#faq" class="rounded-full px-4 py-2 text-[15px] font-medium text-slate transition-colors hover:bg-sand hover:text-ink">FAQ</a></li>
+      </ul>
+
+      <div class="flex items-center gap-2">
+        <a href="#tour" class="btn btn-primary hidden rounded-full bg-terra px-5 py-2.5 text-[15px] font-semibold text-ink sm:inline-flex">Book a Tour</a>
+        <button id="menuBtn" class="btn inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/10 md:hidden" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path id="menuIcon" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </nav>
+    <div id="mobileMenu" class="hidden border-t border-black/10 md:hidden">
+      <ul class="mx-auto grid max-w-page gap-1 px-5 py-4 sm:px-8">
+        <li><a href="#spaces" class="block rounded-2xl px-4 py-3 text-lg font-medium hover:bg-sand">Spaces</a></li>
+        <li><a href="#perks" class="block rounded-2xl px-4 py-3 text-lg font-medium hover:bg-sand">Perks</a></li>
+        <li><a href="#community" class="block rounded-2xl px-4 py-3 text-lg font-medium hover:bg-sand">Community</a></li>
+        <li><a href="#faq" class="block rounded-2xl px-4 py-3 text-lg font-medium hover:bg-sand">FAQ</a></li>
+        <li class="pt-2"><a href="#tour" class="btn btn-primary flex justify-center rounded-full bg-terra px-5 py-3 text-base font-semibold text-ink">Book a Tour</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ============ HERO ============ -->
+    <section class="mx-auto max-w-page px-5 pb-20 pt-10 sm:px-8 sm:pt-14 lg:pb-28 lg:pt-20">
+      <div class="grid items-end gap-12 lg:grid-cols-12 lg:gap-10">
+        <div class="lg:col-span-7">
+          <p class="mb-6 inline-flex items-center gap-2 rounded-full border border-black/10 bg-sand px-3.5 py-1.5 text-[13px] font-medium text-slate">
+            <span class="pulse-dot h-2 w-2 rounded-full bg-terra"></span>
+            Now leasing for the February 2027 semester
+          </p>
+          <h1 class="display text-[clamp(3.1rem,8.2vw,6.6rem)] text-ink">
+            Less dorm.<br /><em class="italic">More</em> launchpad.
+          </h1>
+          <p class="body-copy mt-7 max-w-[34rem] text-[17px] text-slate">
+            Furnished studios and co-living suites a six-minute walk from Universitas Indonesia.
+            One monthly price covers rent, electricity, fibre Wi-Fi and weekly cleaning — so your
+            energy goes to deadlines, side projects and the occasional 2&nbsp;a.m. noodle run.
+          </p>
+          <div class="mt-9 flex flex-wrap gap-3">
+            <a href="#spaces" class="btn btn-primary inline-flex items-center gap-2 rounded-full bg-terra px-6 py-3.5 text-base font-semibold text-ink">
+              Explore Rooms
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a href="#tour" class="btn inline-flex items-center rounded-full border border-black/15 bg-transparent px-6 py-3.5 text-base font-semibold text-ink hover:border-ink">
+              Schedule a Viewing
+            </a>
+          </div>
+          <p class="mt-6 text-[14px] text-slate">Viewings daily, 10:00–19:00 WIB · In person or on video call</p>
+        </div>
+
+        <div class="relative lg:col-span-5">
+          <figure class="ph aspect-[4/5] rounded-3xl border border-black/10 sm:aspect-[5/4] lg:aspect-[4/5]">
+            <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=75"
+                 alt="Sunlit studio with a sofa, plants and a big window" loading="eager" onerror="this.remove()" />
+            <figcaption class="absolute right-4 top-4 rounded-full bg-[#F9F8F6]/85 px-3 py-1.5 text-[13px] font-medium text-ink backdrop-blur-md">
+              Solo Studio 4B · 21&nbsp;m²
+            </figcaption>
+          </figure>
+
+          <!-- Floating stat badge -->
+          <div class="relative -mt-14 mx-3 rounded-2xl border border-black/10 bg-[#F9F8F6]/90 p-4 shadow-[0_20px_40px_-24px_rgba(24,24,27,.45)] backdrop-blur-md sm:mx-6 lg:absolute lg:-left-16 lg:bottom-8 lg:mx-0 lg:mt-0 lg:w-[22rem]">
+            <div class="mb-3 flex items-center gap-2 text-[13px] font-semibold text-ink">
+              <span class="h-2 w-2 rounded-full bg-emerald-600"></span> Move-in ready from 4 January
+            </div>
+            <dl class="grid grid-cols-3 divide-x divide-black/10 text-center">
+              <div class="px-1">
+                <dt class="sr-only">Walk to campus</dt>
+                <dd class="display text-[30px]">6 min</dd>
+                <dd class="mt-1 text-[12.5px] leading-tight text-slate">walk to UI</dd>
+              </div>
+              <div class="px-1">
+                <dt class="sr-only">Bills</dt>
+                <dd class="display text-[30px]">All-in</dd>
+                <dd class="mt-1 text-[12.5px] leading-tight text-slate">bills included</dd>
+              </div>
+              <div class="px-1">
+                <dt class="sr-only">Hidden fees</dt>
+                <dd class="display text-[30px]">Rp 0</dd>
+                <dd class="mt-1 text-[12.5px] leading-tight text-slate">admin fees</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SPACES ============ -->
+    <section id="spaces" class="border-t border-black/10 py-20 lg:py-28">
+      <div class="mx-auto max-w-page px-5 sm:px-8">
+        <div class="reveal grid gap-6 lg:grid-cols-12 lg:items-end">
+          <div class="lg:col-span-7">
+            <p class="mb-3 text-[14px] font-semibold text-terra-deep">Spaces &amp; pricing</p>
+            <h2 class="display text-[clamp(2.4rem,5vw,3.6rem)]">Three ways to live here.<br class="hidden sm:block" /> One honest price.</h2>
+          </div>
+          <p class="body-copy text-[16px] text-slate lg:col-span-5">
+            Every rate below is the full monthly amount: rent, electricity, water, 300&nbsp;Mbps Wi-Fi and weekly cleaning.
+            No admin fee, no “service charge”, no surprise at checkout.
+          </p>
+        </div>
+
+        <!-- Controls -->
+        <div class="reveal mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div role="tablist" aria-label="Filter rooms" class="flex flex-wrap gap-2" id="roomFilters">
+            <button role="tab" data-filter="all" class="btn rounded-full border px-4 py-2.5 text-[15px] font-medium">All rooms</button>
+            <button role="tab" data-filter="solo" class="btn rounded-full border px-4 py-2.5 text-[15px] font-medium">Live solo</button>
+            <button role="tab" data-filter="shared" class="btn rounded-full border px-4 py-2.5 text-[15px] font-medium">Live with others</button>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-[14px] text-slate" id="leaseLabel">Lease length</span>
+            <div class="relative inline-grid grid-cols-2 rounded-full border border-black/10 bg-sand p-1" role="radiogroup" aria-labelledby="leaseLabel" id="leaseToggle">
+              <span id="leaseThumb" class="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-ink transition-transform duration-500 ease-spring"></span>
+              <button role="radio" data-lease="12" class="relative z-10 rounded-full px-4 py-2 text-[14px] font-semibold">12 months</button>
+              <button role="radio" data-lease="6" class="relative z-10 rounded-full px-4 py-2 text-[14px] font-semibold">6 months</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="roomGrid" class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3"></div>
+
+        <!-- Transparency strip -->
+        <div class="reveal mt-8 grid gap-px overflow-hidden rounded-3xl border border-black/10 bg-black/10 sm:grid-cols-3">
+          <div class="bg-sand p-6">
+            <p class="text-[15px] font-semibold">One month’s deposit</p>
+            <p class="mt-1 text-[14px] text-slate body-copy">Held in a separate account, returned within 14 days of move-out, with an itemised list if anything’s deducted.</p>
+          </div>
+          <div class="bg-sand p-6">
+            <p class="text-[15px] font-semibold">Pay monthly, by the 5th</p>
+            <p class="mt-1 text-[14px] text-slate body-copy">Bank transfer, QRIS or virtual account. Parents can pay directly. No post-dated cheques, no six months up front.</p>
+          </div>
+          <div class="bg-sand p-6">
+            <p class="text-[15px] font-semibold">The only optional extras</p>
+            <p class="mt-1 text-[14px] text-slate body-copy">Motorbike parking Rp 150.000/mo and an on-request deep clean at Rp 120.000. That’s the whole list.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PERKS ============ -->
+    <section id="perks" class="bg-sand py-20 lg:py-28">
+      <div class="mx-auto max-w-page px-5 sm:px-8">
+        <div class="reveal max-w-3xl">
+          <p class="mb-3 text-[14px] font-semibold text-terra-deep">Lifestyle &amp; study perks</p>
+          <h2 class="display text-[clamp(2.4rem,5vw,3.6rem)]">Built for late nights <em class="italic">&amp;</em> early classes.</h2>
+          <p class="body-copy mt-5 max-w-xl text-[16px] text-slate">The stuff you actually notice at 11 p.m. the night before a deadline — sorted, so you don’t have to think about it.</p>
+        </div>
+
+        <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
+          <!-- Wi-Fi: hero tile -->
+          <article class="reveal lift rounded-3xl border border-black/10 bg-alabaster p-7 sm:col-span-2 lg:col-span-3">
+            <div class="flex items-start justify-between gap-4">
+              <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-terra-soft text-terra-deep">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16.1a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg>
+              </span>
+              <p class="text-right"><span class="display text-[56px] leading-none">300</span><span class="ml-1 text-[15px] font-semibold text-slate">Mbps</span></p>
+            </div>
+            <h3 class="mt-6 text-[20px] font-semibold">Fibre Wi-Fi that survives finals week</h3>
+            <p class="body-copy mt-2 text-[15px] text-slate">Symmetric fibre with mesh access points on every floor and a wired port at every desk. Upload your 4&nbsp;GB final render without watching the progress bar.</p>
+            <ul class="mt-5 flex flex-wrap gap-2 text-[13px] font-medium">
+              <li class="rounded-full border border-black/10 px-3 py-1">Wired desk port</li>
+              <li class="rounded-full border border-black/10 px-3 py-1">Backup 4G failover</li>
+              <li class="rounded-full border border-black/10 px-3 py-1">No device limit</li>
+            </ul>
+          </article>
+
+          <!-- Study pods -->
+          <article class="reveal lift rounded-3xl border border-black/10 bg-alabaster p-7 sm:col-span-2 lg:col-span-3">
+            <div class="flex items-start justify-between gap-4">
+              <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-terra-soft text-terra-deep">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9a8 8 0 0 1 16 0v10"/><path d="M2 19h20M9 19v-5h6v5"/></svg>
+              </span>
+              <p class="text-right"><span class="display text-[56px] leading-none">12</span><span class="ml-1 text-[15px] font-semibold text-slate">pods</span></p>
+            </div>
+            <h3 class="mt-6 text-[20px] font-semibold">Quiet study pods, bookable 24/7</h3>
+            <p class="body-copy mt-2 text-[15px] text-slate">Sound-dampened booths with task lighting, a 27-inch monitor and a whiteboard wall. Book two-hour slots from your phone; group rooms seat six.</p>
+            <ul class="mt-5 flex flex-wrap gap-2 text-[13px] font-medium">
+              <li class="rounded-full border border-black/10 px-3 py-1">Free printing, 100 pages/mo</li>
+              <li class="rounded-full border border-black/10 px-3 py-1">Coffee machine on L2</li>
+            </ul>
+          </article>
+
+          <article class="reveal lift rounded-3xl border border-black/10 bg-alabaster p-7 lg:col-span-2">
+            <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-terra-soft text-terra-deep">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="4"/><path d="M12 1.5V3M4.2 4.2l1 1M19.8 4.2l-1 1M2 20h20M5 16h14"/></svg>
+            </span>
+            <h3 class="mt-6 text-[19px] font-semibold">Rooftop &amp; lounge</h3>
+            <p class="body-copy mt-2 text-[15px] text-slate">A planted sunset deck, a games lounge with a projector, and a big shared kitchen for Sunday cook-offs.</p>
+          </article>
+
+          <article class="reveal lift rounded-3xl border border-black/10 bg-alabaster p-7 lg:col-span-2">
+            <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-terra-soft text-terra-deep">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="3"/><circle cx="12" cy="13.5" r="4.5"/><path d="M7.5 6h2"/></svg>
+            </span>
+            <h3 class="mt-6 text-[19px] font-semibold">Laundry &amp; parcel lockers</h3>
+            <p class="body-copy mt-2 text-[15px] text-slate">App-tracked washers that ping when your cycle ends. Shopee and Tokopedia drops land in smart lockers, not on the front desk.</p>
+          </article>
+
+          <article class="reveal lift rounded-3xl border border-black/10 bg-alabaster p-7 sm:col-span-2 lg:col-span-2">
+            <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-terra-soft text-terra-deep">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+            </span>
+            <h3 class="mt-6 text-[19px] font-semibold">24/7 security &amp; access</h3>
+            <p class="body-copy mt-2 text-[15px] text-slate">Keycard entry on every floor, CCTV in shared areas, and on-site night staff — so parents can stop texting at midnight.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ COMMUNITY ============ -->
+    <section id="community" class="py-20 lg:py-28">
+      <div class="mx-auto grid max-w-page gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10">
+        <div class="reveal lg:col-span-5">
+          <figure class="ph aspect-[4/3] rounded-3xl border border-black/10 lg:aspect-[4/5]">
+            <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1100&q=75"
+                 alt="Friends laughing together outdoors at golden hour" loading="lazy" onerror="this.remove()" />
+          </figure>
+        </div>
+        <div class="lg:col-span-7 lg:pl-6">
+          <div class="reveal">
+            <p class="mb-3 text-[14px] font-semibold text-terra-deep">Community</p>
+            <h2 class="display text-[clamp(2.4rem,5vw,3.6rem)]">Neighbours, not strangers.</h2>
+            <p class="body-copy mt-5 max-w-xl text-[16px] text-slate">
+              About 210 residents — engineering students, design undergrads, med students on brutal rotations and a few
+              first-job creatives. Our two resident hosts run a light calendar: show up when you want, skip it when you don’t.
+            </p>
+          </div>
+
+          <div class="reveal mt-10 rounded-3xl border border-black/10 bg-sand p-6 sm:p-8">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-[17px] font-semibold">On the calendar this month</h3>
+              <span class="text-[13px] text-slate">Sample schedule · December</span>
+            </div>
+            <ol class="mt-5 divide-y divide-black/10" id="eventList"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ NEIGHBOURHOOD + TOUR FORM ============ -->
+    <section id="neighborhood" class="border-t border-black/10 bg-sand/60 py-20 lg:py-28">
+      <div class="mx-auto max-w-page px-5 sm:px-8">
+        <div class="reveal max-w-3xl">
+          <p class="mb-3 text-[14px] font-semibold text-terra-deep">Neighbourhood &amp; commute</p>
+          <h2 class="display text-[clamp(2.4rem,5vw,3.6rem)]">Your week, measured in minutes.</h2>
+          <p class="body-copy mt-5 max-w-xl text-[16px] text-slate">Jl. Margonda Raya, Depok — between the UI campus gate and Pondok Cina station. Everything below is door to door.</p>
+        </div>
+
+        <div class="mt-12 grid gap-8 lg:grid-cols-12 lg:gap-10">
+          <!-- Commute snapshot -->
+          <div class="reveal lg:col-span-6">
+            <div role="tablist" aria-label="Commute category" class="flex flex-wrap gap-2" id="placeTabs"></div>
+            <ul id="placeList" class="mt-6 grid gap-3" aria-live="polite"></ul>
+            <p class="mt-4 text-[13px] text-slate">Times are typical weekday estimates and vary with traffic and rain.</p>
+
+            <div class="mt-8 rounded-3xl border border-black/10 bg-alabaster p-6">
+              <h3 class="text-[17px] font-semibold">A typical Tuesday from here</h3>
+              <ol class="mt-4 space-y-3 text-[15px]">
+                <li class="grid grid-cols-[4rem_1fr] gap-3"><span class="display text-[24px] leading-none">07:40</span><span class="text-slate">Roll out of bed, grab a kopi downstairs.</span></li>
+                <li class="grid grid-cols-[4rem_1fr] gap-3"><span class="display text-[24px] leading-none">07:52</span><span class="text-slate">Seated for your 8 a.m. lecture, early.</span></li>
+                <li class="grid grid-cols-[4rem_1fr] gap-3"><span class="display text-[24px] leading-none">15:10</span><span class="text-slate">KRL from Pondok Cina to your internship in Sudirman.</span></li>
+                <li class="grid grid-cols-[4rem_1fr] gap-3"><span class="display text-[24px] leading-none">22:30</span><span class="text-slate">Study pod, then nasi goreng on the way up.</span></li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Tour form -->
+          <div class="reveal lg:col-span-6" id="tour">
+            <div class="rounded-3xl border border-black/10 bg-alabaster p-6 shadow-[0_30px_60px_-40px_rgba(24,24,27,.4)] sm:p-8">
+              <form id="tourForm" novalidate>
+                <h3 class="display text-[38px]">Book a tour, or join the waitlist.</h3>
+                <p class="mt-2 text-[15px] text-slate">Takes 30 seconds. We confirm a time on WhatsApp or email within one working hour.</p>
+
+                <div class="mt-7 grid gap-5 sm:grid-cols-2">
+                  <div class="sm:col-span-2">
+                    <label for="fName" class="mb-1.5 block text-[14px] font-semibold">Full name</label>
+                    <input id="fName" name="name" type="text" autocomplete="name" placeholder="Nadia Putri"
+                      class="h-12 w-full rounded-2xl border border-black/10 bg-sand px-4 outline-none transition focus:border-terra focus:bg-alabaster focus:ring-4 focus:ring-terra/15" />
+                    <p class="err mt-1.5 hidden text-[13px] font-medium text-terra-deep" data-for="fName">Tell us what to call you.</p>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="fContact" class="mb-1.5 block text-[14px] font-semibold">Email or WhatsApp</label>
+                    <input id="fContact" name="contact" type="text" inputmode="email" autocomplete="email" placeholder="nadia@ui.ac.id or 0812 3456 7890"
+                      class="h-12 w-full rounded-2xl border border-black/10 bg-sand px-4 outline-none transition focus:border-terra focus:bg-alabaster focus:ring-4 focus:ring-terra/15" />
+                    <p class="err mt-1.5 hidden text-[13px] font-medium text-terra-deep" data-for="fContact">Enter a valid email or an Indonesian mobile number.</p>
+                  </div>
+                  <div>
+                    <label for="fMonth" class="mb-1.5 block text-[14px] font-semibold">Target move-in</label>
+                    <select id="fMonth" name="month"
+                      class="h-12 w-full appearance-none rounded-2xl border border-black/10 bg-sand bg-[url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2352525B%22 stroke-width=%223%22%3E%3Cpath d=%22m6 9 6 6 6-6%22/%3E%3C/svg%3E')] bg-[length:12px] bg-[right_1rem_center] bg-no-repeat px-4 pr-10 outline-none transition focus:border-terra focus:ring-4 focus:ring-terra/15"></select>
+                  </div>
+                  <div>
+                    <span class="mb-1.5 block text-[14px] font-semibold" id="modeLabel">Tour type</span>
+                    <div class="grid h-12 grid-cols-2 rounded-2xl border border-black/10 bg-sand p-1" role="radiogroup" aria-labelledby="modeLabel" id="modeToggle">
+                      <button type="button" role="radio" data-mode="In person" class="rounded-xl text-[14px] font-semibold transition">In person</button>
+                      <button type="button" role="radio" data-mode="Video call" class="rounded-xl text-[14px] font-semibold transition">Video call</button>
+                    </div>
+                  </div>
+                  <fieldset class="sm:col-span-2">
+                    <legend class="mb-1.5 block text-[14px] font-semibold">Preferred room</legend>
+                    <div class="flex flex-wrap gap-2" id="roomPick"></div>
+                  </fieldset>
+                </div>
+
+                <button type="submit" class="btn btn-primary mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-terra px-6 py-4 text-base font-semibold text-ink">
+                  Request my tour
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+                <p class="mt-3 text-center text-[13px] text-slate">Demo form: nothing leaves your browser.</p>
+              </form>
+
+              <!-- Confirmation state -->
+              <div id="tourDone" class="hidden" role="status" aria-live="polite" tabindex="-1">
+                <div class="flex h-14 w-14 items-center justify-center rounded-full bg-terra text-ink">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                </div>
+                <h3 class="display mt-6 text-[40px]">You’re on the list, <span id="doneName"></span>.</h3>
+                <p class="body-copy mt-2 text-[15px] text-slate">Here’s what we noted. In the live version, a host would message you to lock in a time.</p>
+                <dl class="mt-6 divide-y divide-black/10 rounded-2xl border border-black/10 bg-sand px-5 text-[15px]" id="doneList"></dl>
+                <div class="mt-6 flex flex-wrap gap-3">
+                  <button id="tourAgain" type="button" class="btn rounded-full border border-black/15 px-5 py-3 text-[15px] font-semibold hover:border-ink">Book another tour</button>
+                  <a href="#spaces" class="btn btn-primary rounded-full bg-terra px-5 py-3 text-[15px] font-semibold text-ink">Compare rooms again</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section id="faq" class="py-20 lg:py-28">
+      <div class="mx-auto grid max-w-page gap-10 px-5 sm:px-8 lg:grid-cols-12">
+        <div class="reveal lg:col-span-4">
+          <p class="mb-3 text-[14px] font-semibold text-terra-deep">FAQ</p>
+          <h2 class="display text-[clamp(2.4rem,5vw,3.6rem)]">The fine print, in plain words.</h2>
+          <p class="body-copy mt-5 text-[16px] text-slate">Still unsure? Ask on WhatsApp — a real person answers, usually in under an hour.</p>
+        </div>
+        <div class="reveal lg:col-span-8" id="faqList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="border-t border-black/10 bg-sand">
+    <div class="mx-auto grid max-w-page gap-10 px-5 py-14 sm:px-8 md:grid-cols-12">
+      <div class="md:col-span-4">
+        <a href="#top" class="flex items-center gap-2">
+          <span class="display text-[34px] leading-none">Ruang Tumbuh</span>
+          <span class="mt-2 h-2 w-2 rounded-full bg-terra"></span>
+        </a>
+        <p class="body-copy mt-4 max-w-sm text-[15px] text-slate">Design-led student residences for people who are figuring things out. Room to study, room to make things, room to grow.</p>
+      </div>
+      <div class="md:col-span-3">
+        <h3 class="text-[14px] font-semibold">Visit &amp; contact</h3>
+        <ul class="mt-3 space-y-2 text-[15px] text-slate">
+          <li>Jl. Margonda Raya No. 218<br />Depok, Jawa Barat 16424</li>
+          <li><a class="hover:text-ink" href="https://wa.me/6281200002218">WhatsApp +62 812-0000-2218</a></li>
+          <li><a class="hover:text-ink" href="mailto:halo@ruangtumbuh.id">halo@ruangtumbuh.id</a></li>
+        </ul>
+      </div>
+      <div class="md:col-span-3">
+        <h3 class="text-[14px] font-semibold">Follow</h3>
+        <ul class="mt-3 space-y-2 text-[15px] text-slate">
+          <li><a class="hover:text-ink" href="#">Instagram · @ruangtumbuh</a></li>
+          <li><a class="hover:text-ink" href="#">TikTok · @ruangtumbuh</a></li>
+          <li><a class="hover:text-ink" href="#">LinkedIn</a></li>
+        </ul>
+      </div>
+      <div class="md:col-span-2">
+        <h3 class="text-[14px] font-semibold">Legal</h3>
+        <ul class="mt-3 space-y-2 text-[15px] text-slate">
+          <li><a class="hover:text-ink" href="#">Privacy policy</a></li>
+          <li><a class="hover:text-ink" href="#">Lease terms</a></li>
+          <li><a class="hover:text-ink" href="#">House rules</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-black/10">
+      <div class="mx-auto flex max-w-page flex-col gap-2 px-5 py-6 text-[13px] text-slate sm:flex-row sm:justify-between sm:px-8">
+        <p>© <span id="year">2026</span> Ruang Tumbuh. All rights reserved.</p>
+        <p>Brand, prices and contact details are sample content for this demo.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  {
+    // ---------- Data ----------
+    const IMG = (id, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`;
+
+    const rooms = [
+      {
+        id: 'solo', name: 'Solo Studio', type: 'solo', tag: 'Most private',
+        blurb: 'Your own front door, bathroom and kitchenette. For deep-focus people and early risers.',
+        price12: 4850000, price6: 5350000, size: '21 m²', bath: 'Private', who: '1 person',
+        img: IMG('1505693416388-ac5ce068fe85'), alt: 'Bright bedroom with a made bed and soft daylight',
+        includes: ['Queen bed, desk & ergonomic chair', 'Kitchenette with induction hob', 'Inverter AC & blackout blinds', 'Weekly cleaning & linen change'],
+        left: 7,
+      },
+      {
+        id: 'twin', name: 'Twin Loft', type: 'shared', tag: 'Best with a friend',
+        blurb: 'A double-height loft for two: one bed up on the mezzanine, one below, a shared desk wall in between.',
+        price12: 3250000, price6: 3600000, size: '30 m² (for 2)', bath: 'Private, shared by 2', who: '2 people', per: 'per person',
+        img: IMG('1502672260266-1c1ef2d93688'), alt: 'Open-plan loft apartment with large windows',
+        includes: ['Two single beds, two desks', 'Mezzanine with its own reading lamp', 'Kitchenette & full-size fridge', 'Weekly cleaning & linen change'],
+        left: 4,
+      },
+      {
+        id: 'suite', name: 'Shared Suite', type: 'shared', tag: 'Best value',
+        blurb: 'Your own lockable bedroom inside a four-person suite with a big kitchen-lounge. Built-in friends, optional.',
+        price12: 2450000, price6: 2750000, size: '11 m² + shared lounge', bath: 'Shared by 2', who: '4 per suite', per: 'per person',
+        img: IMG('1560448204-e02f11c3d0e2'), alt: 'Shared lounge and kitchen with sofa and dining table',
+        includes: ['Single bed, desk & wardrobe', 'Shared kitchen-lounge with TV', 'Inverter AC in every bedroom', 'Fortnightly cleaning of shared areas'],
+        left: 11,
+      },
+    ];
+
+    const events = [
+      ['Thu 10', '22:00', 'Finals sprint night', 'Study pods open all night, free kopi susu until it runs out.'],
+      ['Sun 13', '09:00', 'Rooftop plant & book swap', 'Bring one, take one. Leftovers go to the lounge shelf.'],
+      ['Fri 18', '19:30', 'Portfolio crit night', 'Bring your work; local designers and photographers give feedback.'],
+      ['Thu 31', '21:00', 'New Year’s Eve on the roof', 'Fireworks over Margonda, potluck snacks, quiet floor stays quiet.'],
+    ];
+
+    const places = {
+      'Campuses': [
+        ['Universitas Indonesia', 'Main Depok campus gate', 6, 'walk', '450 m'],
+        ['Politeknik Negeri Jakarta', 'Inside the UI campus', 12, 'walk + campus bus', '1.2 km'],
+        ['Universitas Gunadarma', 'Margonda campus', 7, 'ojek ride', '1.8 km'],
+      ],
+      'Transit': [
+        ['KRL Pondok Cina station', 'Commuter line to Jakarta', 5, 'walk', '400 m'],
+        ['Manggarai / Sudirman', 'Central Jakarta via KRL', 35, 'train', '≈ 22 km'],
+        ['Margonda bus stop', 'TransJakarta feeder & angkot', 3, 'walk', '200 m'],
+      ],
+      'Everyday': [
+        ['Coffee & co-working cafés', '12 within a short walk', 4, 'walk', '300 m'],
+        ['Supermarket & pharmacy', 'Open 07:00–22:00', 3, 'walk', '220 m'],
+        ['Late-night warung strip', 'Nasi goreng till 2 a.m.', 2, 'walk', '120 m'],
+        ['24-hour clinic', 'General practice & pharmacy', 8, 'walk', '650 m'],
+      ],
+    };
+
+    const faqs = [
+      ['What exactly does the monthly price include?', 'Rent, electricity (fair-use 250 kWh/month for studios — most residents use about 140), water, 300 Mbps Wi-Fi, weekly cleaning, linen change, access to every shared space, and community events. The only optional extras are motorbike parking and ad-hoc deep cleans.'],
+      ['How long are leases, and can I leave early?', 'Choose 6 or 12 months. Need to leave early — say, for an exchange semester? Give 60 days’ notice and we’ll help re-let your room; once it’s taken, your payments stop. No break fee.'],
+      ['How does the deposit work?', 'One month’s rent at the 12-month rate, paid at signing. It’s held separately and returned within 14 days of move-out, with photos and an itemised list for any deduction.'],
+      ['Can my parents pay, and do I need a guarantor?', 'Yes, parents or sponsors can pay directly by transfer, QRIS or virtual account, and get their own receipts. A guarantor is only needed if you’re under 18 at move-in.'],
+      ['Can friends stay over?', 'Overnight guests are welcome up to 3 nights a week — just register them on the app so security knows. Shared-suite guests need a quick okay from suitemates.'],
+      ['Is it only for UI students?', 'No. Anyone enrolled at a university or polytechnic, or within two years of graduating and working nearby, can apply. About a fifth of residents are young creatives and first-jobbers.'],
+    ];
+
+    // ---------- Helpers ----------
+    const $ = (s, el = document) => el.querySelector(s);
+    const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+    const rp = n => 'Rp ' + new Intl.NumberFormat('id-ID').format(n);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const check = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="mt-[3px] flex-none text-terra"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+
+    let filter = 'all', lease = 12;
+
+    // ---------- Rooms ----------
+    const grid = $('#roomGrid');
+    grid.innerHTML = rooms.map(r => `
+      <article class="room-card lift flex flex-col overflow-hidden rounded-3xl border border-black/10 bg-sand" data-type="${r.type}">
+        <div class="ph aspect-[16/11]">
+          <img src="${r.img}" alt="${esc(r.alt)}" loading="lazy" onerror="this.remove()" />
+          <span class="absolute left-4 top-4 rounded-full bg-[#F9F8F6]/90 px-3 py-1 text-[13px] font-semibold backdrop-blur-md">${r.tag}</span>
+        </div>
+        <div class="flex flex-1 flex-col p-6">
+          <div class="flex items-baseline justify-between gap-3">
+            <h3 class="display text-[34px]">${r.name}</h3>
+            <span class="text-[13px] font-medium text-slate whitespace-nowrap">${r.left} left for Jan</span>
+          </div>
+          <p class="body-copy mt-2 text-[15px] text-slate">${r.blurb}</p>
+
+          <div class="mt-5 rounded-2xl border border-black/10 bg-alabaster p-4">
+            <p class="price text-[28px] font-bold tracking-tight" data-price="${r.id}">${rp(r.price12)}</p>
+            <p class="text-[14px] text-slate">per month${r.per ? ', ' + r.per : ''}, all-in</p>
+            <p class="mt-1 text-[13px] text-slate" data-daily="${r.id}"></p>
+          </div>
+
+          <dl class="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 text-[14px]">
+            <div><dt class="text-slate">Room size</dt><dd class="font-semibold">${r.size}</dd></div>
+            <div><dt class="text-slate">Bathroom</dt><dd class="font-semibold">${r.bath}</dd></div>
+            <div><dt class="text-slate">Lease</dt><dd class="font-semibold" data-lease-label="${r.id}">12 months</dd></div>
+            <div><dt class="text-slate">Deposit</dt><dd class="font-semibold price">${rp(r.price12)}</dd></div>
+          </dl>
+
+          <ul class="mt-5 space-y-2 border-t border-black/10 pt-5 text-[14px]">
+            ${r.includes.map(i => `<li class="flex gap-2">${check}<span>${i}</span></li>`).join('')}
+          </ul>
+
+          <button type="button" data-pick="${r.id}" class="btn mt-6 inline-flex items-center justify-center gap-2 rounded-full border border-ink px-5 py-3 text-[15px] font-semibold hover:bg-ink hover:text-alabaster">
+            Tour the ${r.name}
+          </button>
+        </div>
+      </article>`).join('');
+
+    function renderRooms(animate) {
+      $$('#roomFilters [data-filter]').forEach(b => {
+        const on = b.dataset.filter === filter;
+        b.setAttribute('aria-selected', on);
+        b.className = 'btn rounded-full border px-4 py-2.5 text-[15px] font-medium ' + (on ? 'border-ink bg-ink text-alabaster' : 'border-black/10 bg-transparent text-ink hover:border-ink');
+      });
+      $$('#leaseToggle [data-lease]').forEach(b => {
+        const on = +b.dataset.lease === lease;
+        b.setAttribute('aria-checked', on);
+        b.classList.toggle('text-alabaster', on);
+        b.classList.toggle('text-slate', !on);
+      });
+      $('#leaseThumb').style.transform = lease === 6 ? 'translateX(100%)' : 'none';
+
+      $$('.room-card').forEach(card => {
+        const show = filter === 'all' || card.dataset.type === filter;
+        card.classList.toggle('is-hidden', !show);
+        if (show && animate) { card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop'); }
+      });
+      rooms.forEach(r => {
+        const p = lease === 12 ? r.price12 : r.price6;
+        $(`[data-price="${r.id}"]`).textContent = rp(p);
+        $(`[data-daily="${r.id}"]`).textContent = `≈ ${rp(Math.round(p / 30 / 1000) * 1000)} a day · ${lease === 6 ? 'flexible rate' : 'best rate'}`;
+        $(`[data-lease-label="${r.id}"]`).textContent = `${lease} months`;
+      });
+    }
+    $('#roomFilters').addEventListener('click', e => {
+      const b = e.target.closest('[data-filter]'); if (!b) return;
+      filter = b.dataset.filter; renderRooms(true);
+    });
+    $('#leaseToggle').addEventListener('click', e => {
+      const b = e.target.closest('[data-lease]'); if (!b) return;
+      lease = +b.dataset.lease; renderRooms(false);
+    });
+    renderRooms(false);
+
+    // ---------- Events ----------
+    $('#eventList').innerHTML = events.map(([d, t, title, note]) => `
+      <li class="grid grid-cols-[4.5rem_1fr] gap-4 py-4 sm:grid-cols-[6rem_1fr]">
+        <div><p class="display text-[26px] leading-none">${d}</p><p class="mt-1 text-[13px] text-slate">${t}</p></div>
+        <div><p class="text-[15px] font-semibold">${title}</p><p class="mt-0.5 text-[14px] text-slate body-copy">${note}</p></div>
+      </li>`).join('');
+
+    // ---------- Neighbourhood ----------
+    let placeCat = 'Campuses';
+    function renderPlaces() {
+      $('#placeTabs').innerHTML = Object.keys(places).map(k => `
+        <button role="tab" aria-selected="${k === placeCat}" data-cat="${k}"
+          class="btn rounded-full border px-4 py-2.5 text-[15px] font-medium ${k === placeCat ? 'border-ink bg-ink text-alabaster' : 'border-black/10 text-ink hover:border-ink'}">${k}</button>`).join('');
+      const max = 40;
+      $('#placeList').innerHTML = places[placeCat].map(([name, sub, min, mode, dist]) => `
+        <li class="lift rounded-2xl border border-black/10 bg-alabaster p-4 sm:p-5">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-[15px] font-semibold">${name}</p>
+              <p class="text-[13.5px] text-slate">${sub} · ${dist}</p>
+            </div>
+            <p class="text-right whitespace-nowrap"><span class="display text-[32px] leading-none">${min}</span><span class="ml-1 text-[13px] font-semibold text-slate">min</span></p>
+          </div>
+          <div class="mt-3 flex items-center gap-3">
+            <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-sand"><div class="bar-fill h-full rounded-full bg-terra" style="width:${Math.max(6, (min / max) * 100)}%; transform:scaleX(0)"></div></div>
+            <span class="w-[8.5rem] text-right text-[13px] text-slate">by ${mode}</span>
+          </div>
+        </li>`).join('');
+      requestAnimationFrame(() => requestAnimationFrame(() => $$('#placeList .bar-fill').forEach(b => b.style.transform = 'scaleX(1)')));
+    }
+    $('#placeTabs').addEventListener('click', e => {
+      const b = e.target.closest('[data-cat]'); if (!b) return;
+      placeCat = b.dataset.cat; renderPlaces();
+    });
+    renderPlaces();
+
+    // ---------- FAQ ----------
+    $('#faqList').innerHTML = faqs.map(([q, a], i) => `
+      <details class="group border-b border-black/10 py-1" ${i === 0 ? 'open' : ''}>
+        <summary class="flex items-center justify-between gap-6 rounded-xl py-5 text-[17px] font-semibold">
+          <span>${q}</span>
+          <span class="faq-icon inline-flex h-9 w-9 flex-none items-center justify-center rounded-full border border-black/10 group-open:border-terra group-open:bg-terra">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </summary>
+        <p class="body-copy max-w-2xl pb-6 pr-12 text-[15.5px] text-slate">${a}</p>
+      </details>`).join('');
+
+    // ---------- Tour form ----------
+    const form = $('#tourForm'), done = $('#tourDone');
+    const roomOptions = [...rooms.map(r => [r.id, r.name]), ['any', 'Not sure yet']];
+    let pickedRoom = 'any', tourMode = 'In person';
+
+    function renderRoomPick() {
+      $('#roomPick').innerHTML = roomOptions.map(([id, label]) => `
+        <button type="button" role="radio" aria-checked="${id === pickedRoom}" data-room="${id}"
+          class="btn rounded-full border px-4 py-2.5 text-[14px] font-semibold ${id === pickedRoom ? 'border-terra bg-terra text-ink' : 'border-black/10 bg-sand text-ink hover:border-ink'}">${label}</button>`).join('');
+    }
+    function renderMode() {
+      $$('#modeToggle [data-mode]').forEach(b => {
+        const on = b.dataset.mode === tourMode;
+        b.setAttribute('aria-checked', on);
+        b.className = 'rounded-xl text-[14px] font-semibold transition ' + (on ? 'bg-ink text-alabaster' : 'text-slate hover:text-ink');
+      });
+    }
+    $('#roomPick').addEventListener('click', e => {
+      const b = e.target.closest('[data-room]'); if (!b) return;
+      pickedRoom = b.dataset.room; renderRoomPick();
+    });
+    $('#modeToggle').addEventListener('click', e => {
+      const b = e.target.closest('[data-mode]'); if (!b) return;
+      tourMode = b.dataset.mode; renderMode();
+    });
+    renderRoomPick(); renderMode();
+
+    // Move-in months: next 9 months from today (local date)
+    const now = new Date();
+    const months = Array.from({ length: 9 }, (_, i) => new Date(now.getFullYear(), now.getMonth() + 1 + i, 1));
+    $('#fMonth').innerHTML = months.map((d, i) => {
+      const label = d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      return `<option value="${label}" ${i === 0 ? 'selected' : ''}>${label}</option>`;
+    }).join('') + '<option value="Just browsing">Just browsing for now</option>';
+    $('#year').textContent = now.getFullYear();
+
+    // "Tour this room" buttons prefill the form
+    grid.addEventListener('click', e => {
+      const b = e.target.closest('[data-pick]'); if (!b) return;
+      pickedRoom = b.dataset.pick; renderRoomPick();
+      if (!done.classList.contains('hidden')) resetForm();
+      $('#tour').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      setTimeout(() => $('#fName').focus({ preventScroll: true }), 600);
+    });
+
+    const isEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+    const isPhone = v => /^(\+?62|0)8\d{7,12}$/.test(v.replace(/[\s\-().]/g, ''));
+    function setErr(id, on) {
+      const input = $('#' + id);
+      $(`.err[data-for="${id}"]`).classList.toggle('hidden', !on);
+      input.setAttribute('aria-invalid', on);
+      input.classList.toggle('border-terra', on);
+    }
+    ['fName', 'fContact'].forEach(id => $('#' + id).addEventListener('input', () => setErr(id, false)));
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = $('#fName').value.trim();
+      const contact = $('#fContact').value.trim();
+      const badName = name.length < 2, badContact = !(isEmail(contact) || isPhone(contact));
+      setErr('fName', badName); setErr('fContact', badContact);
+      if (badName || badContact) { (badName ? $('#fName') : $('#fContact')).focus(); return; }
+
+      const ref = 'RT-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+      const roomLabel = roomOptions.find(r => r[0] === pickedRoom)[1];
+      const via = isEmail(contact) ? 'Email' : 'WhatsApp';
+      $('#doneName').textContent = name.split(/\s+/)[0];
+      const rows = [['Reference', ref], ['Room', roomLabel], ['Move-in', $('#fMonth').value], ['Tour', tourMode], [via, contact]];
+      $('#doneList').innerHTML = rows.map(([k, v]) => `<div class="flex justify-between gap-4 py-3"><dt class="text-slate">${k}</dt><dd class="text-right font-semibold" style="overflow-wrap:anywhere">${esc(v)}</dd></div>`).join('');
+      form.classList.add('hidden');
+      done.classList.remove('hidden');
+      done.classList.remove('pop'); void done.offsetWidth; done.classList.add('pop');
+      done.focus({ preventScroll: true });
+    });
+
+    function resetForm() {
+      form.reset(); pickedRoom = 'any'; tourMode = 'In person';
+      renderRoomPick(); renderMode(); $('#fMonth').selectedIndex = 0;
+      done.classList.add('hidden'); form.classList.remove('hidden');
+    }
+    $('#tourAgain').addEventListener('click', () => { resetForm(); $('#fName').focus(); });
+
+    // ---------- Mobile menu ----------
+    const menuBtn = $('#menuBtn'), menu = $('#mobileMenu');
+    const setMenu = open => {
+      menu.classList.toggle('hidden', !open);
+      menuBtn.setAttribute('aria-expanded', open);
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      $('#menuIcon').setAttribute('d', open ? 'M6 6l12 12M18 6 6 18' : 'M4 7h16M4 12h16M4 17h16');
+    };
+    menuBtn.addEventListener('click', () => setMenu(menu.classList.contains('hidden')));
+    $$('#mobileMenu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    addEventListener('resize', () => { if (innerWidth >= 768) setMenu(false); });
+
+    // ---------- Reveal on scroll ----------
+    const revealer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); revealer.unobserve(en.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }) : null;
+    $$('.reveal').forEach(el => revealer ? revealer.observe(el) : el.classList.add('in'));
+  }
+  </script>
+</body>
+</html>
